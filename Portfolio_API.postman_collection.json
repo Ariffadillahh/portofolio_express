@@ -1,0 +1,325 @@
+{
+  "info": {
+    "name": "Portfolio Express API",
+    "description": "Collection API Backend Portfolio (Express, TypeScript, Redis, Prisma, Cloudinary, MQTT)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5001/api",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Forgot Password",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@example.com\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/forgot-password",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "forgot-password"]
+            }
+          }
+        },
+        {
+          "name": "Reset Password",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"TOKEN_DARI_EMAIL\",\n  \"newPassword\": \"newpassword123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/reset-password",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "reset-password"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Contact Message",
+      "item": [
+        {
+          "name": "Send Contact Form",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"John Doe\",\n  \"email\": \"johndoe@example.com\",\n  \"message\": \"Halo Arif, saya tertarik untuk kolaborasi project web development!\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/contact",
+              "host": ["{{baseUrl}}"],
+              "path": ["contact"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "CV / Resume",
+      "item": [
+        {
+          "name": "Get All CVs",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/cv",
+              "host": ["{{baseUrl}}"],
+              "path": ["cv"]
+            }
+          }
+        },
+        {
+          "name": "Create CV (Single Active Link)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"CV Full Stack Developer 2026\",\n  \"driveLink\": \"https://drive.google.com/file/d/xxx/view\",\n  \"isActive\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/cv",
+              "host": ["{{baseUrl}}"],
+              "path": ["cv"]
+            }
+          }
+        },
+        {
+          "name": "Delete CV",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cv/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["cv", ":id"],
+              "variable": [{ "key": "id", "value": "CV_ID_HERE" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Projects",
+      "item": [
+        {
+          "name": "Get Projects (Pagination & Search)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/projects?page=1&limit=10&search=React&status=DONE&isPublished=true",
+              "host": ["{{baseUrl}}"],
+              "path": ["projects"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" },
+                { "key": "search", "value": "React" },
+                { "key": "status", "value": "DONE" },
+                { "key": "isPublished", "value": "true" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Project (Multiple Upload Max 7)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "title", "value": "Cerdas Keuangan Platform", "type": "text" },
+                { "key": "tagline", "value": "Wealth management & financial planning app", "type": "text" },
+                { "key": "description", "value": "Platform manajemen keuangan dengan kalkulator interaktif dan payment gateway.", "type": "text" },
+                { "key": "techStack", "value": "[\"Next.js\", \"Express.js\", \"PostgreSQL\", \"Redis\"]", "type": "text" },
+                { "key": "githubUrl", "value": "https://github.com/example/project", "type": "text" },
+                { "key": "previewUrl", "value": "https://cerdaskeuangan.id", "type": "text" },
+                { "key": "startDate", "value": "2026-01-01", "type": "text" },
+                { "key": "status", "value": "DONE", "type": "text" },
+                { "key": "isPublished", "value": "true", "type": "text" },
+                { "key": "images", "type": "file", "src": [] }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/projects",
+              "host": ["{{baseUrl}}"],
+              "path": ["projects"]
+            }
+          }
+        },
+        {
+          "name": "Update Project",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Cerdas Keuangan Platform V2\",\n  \"status\": \"DONE\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/projects/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["projects", ":id"],
+              "variable": [{ "key": "id", "value": "PROJECT_ID_HERE" }]
+            }
+          }
+        },
+        {
+          "name": "Delete Project",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/projects/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["projects", ":id"],
+              "variable": [{ "key": "id", "value": "PROJECT_ID_HERE" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Experiences",
+      "item": [
+        {
+          "name": "Get Experiences (Pagination & Search)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/experiences?page=1&limit=10&search=Developer&category=Work",
+              "host": ["{{baseUrl}}"],
+              "path": ["experiences"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" },
+                { "key": "search", "value": "Developer" },
+                { "key": "category", "value": "Work" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Experience (Multiple Upload Max 5)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "title", "value": "Full Stack Web Developer", "type": "text" },
+                { "key": "company", "value": "Tech Company", "type": "text" },
+                { "key": "role", "value": "Frontend & Backend Engineer", "type": "text" },
+                { "key": "category", "value": "Work", "type": "text" },
+                { "key": "description", "value": "Mengembangkan sistem manajemen kompetisi dan modul backend terintegrasi.", "type": "text" },
+                { "key": "startDate", "value": "2025-01-01", "type": "text" },
+                { "key": "isCurrent", "value": "true", "type": "text" },
+                { "key": "caption", "value": "Pengalaman mengembangkan arsitektur microservices.", "type": "text" },
+                { "key": "images", "type": "file", "src": [] }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/experiences",
+              "host": ["{{baseUrl}}"],
+              "path": ["experiences"]
+            }
+          }
+        },
+        {
+          "name": "Update Experience",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"Senior Full Stack Engineer\",\n  \"isCurrent\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/experiences/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["experiences", ":id"],
+              "variable": [{ "key": "id", "value": "EXP_ID_HERE" }]
+            }
+          }
+        },
+        {
+          "name": "Delete Experience",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/experiences/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["experiences", ":id"],
+              "variable": [{ "key": "id", "value": "EXP_ID_HERE" }]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

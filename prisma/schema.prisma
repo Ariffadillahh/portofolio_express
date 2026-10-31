@@ -1,0 +1,96 @@
+datasource db {
+    provider = "postgresql"
+}
+
+generator client {
+    provider = "prisma-client-js"
+}
+
+enum ExperienceCategory {
+    WORK
+    INTERNSHIP
+    ORGANIZATION
+}
+
+enum ProjectStatus {
+    DONE
+    ONGOING
+    DRAFT
+}
+
+model User {
+    id               String    @id @default(uuid())
+    email            String    @unique
+    password         String
+    resetToken       String?
+    resetTokenExpiry DateTime?
+    createdAt        DateTime  @default(now())
+    updatedAt        DateTime  @updatedAt
+}
+
+model Authentications {
+    token     String   @unique
+    expiresAt DateTime
+}
+
+model Experience {
+    id          String             @id @default(uuid())
+    title       String
+    role        String?
+    company     String?
+    category    ExperienceCategory
+    description String             @db.Text
+    startDate   DateTime
+    endDate     DateTime?
+    isCurrent   Boolean            @default(false)
+    caption     String?
+    images      ExperienceImage[]
+    createdAt   DateTime           @default(now())
+    updatedAt   DateTime           @updatedAt
+}
+
+model ExperienceImage {
+    id           String     @id @default(uuid())
+    imageUrl     String
+    publicId     String
+    order        Int        @default(0)
+    experienceId String
+    experience   Experience @relation(fields: [experienceId], references: [id], onDelete: Cascade)
+    createdAt    DateTime   @default(now())
+}
+
+model Project {
+    id          String         @id @default(uuid())
+    title       String
+    tagline     String?
+    description String         @db.Text
+    techStack   String[]
+    githubUrl   String?
+    previewUrl  String?
+    startDate   DateTime?
+    endDate     DateTime?
+    status      ProjectStatus?
+    isPublished Boolean        @default(false)
+    images      ProjectImage[]
+    createdAt   DateTime       @default(now())
+    updatedAt   DateTime       @updatedAt
+}
+
+model ProjectImage {
+    id        String   @id @default(uuid())
+    imageUrl  String
+    publicId  String
+    order     Int      @default(0)
+    projectId String
+    project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+    createdAt DateTime @default(now())
+}
+
+model Resume {
+    id        String   @id @default(uuid())
+    title     String   @default("Main CV")
+    driveLink String
+    isActive  Boolean  @default(true)
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+}

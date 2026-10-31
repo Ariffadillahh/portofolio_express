@@ -1,0 +1,89 @@
+# ==========================================
+# DEPENDENCIES
+# ==========================================
+node_modules/
+.pnp/
+.pnp.js
+
+# ==========================================
+# ENVIRONMENT & SECRETS
+# ==========================================
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# ==========================================
+# BUILD & OUTPUT
+# ==========================================
+dist/
+build/
+out/
+coverage/
+.nyc_output/
+
+# ==========================================
+# LOGS
+# ==========================================
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# ==========================================
+# RUNTIME
+# ==========================================
+pids/
+*.pid
+*.pid.lock
+
+# ==========================================
+# PRISMA & DATABASE
+# ==========================================
+prisma/*.db
+prisma/*.db-journal
+
+# ==========================================
+# MOSQUITTO
+# ==========================================
+mosquitto/data/
+mosquitto/log/
+mosquitto/*.db
+
+# Ignore credentials and private certificates
+mosquitto/config/password.txt
+mosquitto/config/*.key
+mosquitto/config/*.pem
+
+# ==========================================
+# DOCKER
+# ==========================================
+.docker/
+docker-data/
+volumes/
+
+# ==========================================
+# IDE & EDITORS
+# ==========================================
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# ==========================================
+# OPERATING SYSTEM
+# ==========================================
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ==========================================
+# TEMPORARY FILES
+# ==========================================
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
