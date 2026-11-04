@@ -11,4 +11,5 @@ export const contactSchema = Joi.object({
   message: Joi.string().required().messages({
     "string.empty": "Pesan wajib diisi",
   }),
+  turnstileToken: Joi.string().required(),
 });
