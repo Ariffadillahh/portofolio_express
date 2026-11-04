@@ -1,9 +1,8 @@
+import "dotenv/config";
+
 import express, { Application, Request, Response } from "express";
 import cors, { CorsOptions } from "cors";
-import dotenv from "dotenv";
 import cookieParser from "cookie-parser";
-
-dotenv.config();
 
 import authRoutes from "./routes/auth.routes.js";
 import cvRoutes from "./routes/cv.routes.js";
@@ -22,7 +21,9 @@ import "./workers/email.consumer.js";
 import { initCronJobs } from "./jobs/cleanupTokens.js";
 
 const app: Application = express();
-const PORT = process.env.PORT || 5001;
+const PORT = Number(process.env.PORT) || 5001;
+
+app.set("trust proxy", 1);
 
 const allowedOrigins = [process.env.FE_PORTO, process.env.FE_PORTO_WWW].filter(
   Boolean,
@@ -33,9 +34,7 @@ const corsOptions: CorsOptions = {
     if (!origin || allowedOrigins.includes(origin)) {
       callback(null, true);
     } else {
-      callback(
-        new Error("Akses ditolak oleh kebijakan ARIF FADILLAH WICAKSONO"),
-      );
+      callback(new Error("Origin tidak diizinkan oleh kebijakan CORS"));
     }
   },
   credentials: true,
@@ -46,7 +45,6 @@ const corsOptions: CorsOptions = {
 app.use(cors(corsOptions));
 app.use(cookieParser());
 
-// Body parser dipasang sebelum router
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 
@@ -67,17 +65,27 @@ app.use("/api/projects", projectRoutes);
 app.use("/api/experiences", experienceRoutes);
 
 app.use((req: Request, res: Response) => {
-  res.status(404).json({ status: "error", message: "Route tidak ditemukan" });
+  res.status(404).json({
+    status: "error",
+    message: "Route tidak ditemukan",
+  });
 });
 
 app.use(errorHandler);
 
 const startServer = async () => {
-  await connectRedis();
-  initCronJobs();
-  app.listen(PORT, () => {
-    console.log(`🚀 Server active on http://localhost:${PORT}`);
-  });
+  try {
+    await connectRedis();
+
+    initCronJobs();
+
+    app.listen(PORT, () => {
+      console.log(`🚀 Server active on http://localhost:${PORT}`);
+    });
+  } catch (error) {
+    console.error("❌ Failed to start server:", error);
+    process.exit(1);
+  }
 };
 
 startServer();
