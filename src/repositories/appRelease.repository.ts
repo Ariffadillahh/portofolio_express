@@ -42,6 +42,17 @@ export const appReleaseRepository = {
     });
   },
 
+  findLatestActiveSetup(platform: string) {
+    return prisma.appRelease.findFirst({
+      where: {
+        platform: platform.toLowerCase(),
+        isActive: true,
+        installerUrl: { not: null },
+      },
+      orderBy: { createdAt: "desc" },
+    });
+  },
+
   update(id: string, data: Prisma.AppReleaseUpdateInput) {
     return prisma.appRelease.update({ where: { id }, data });
   },

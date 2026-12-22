@@ -8,6 +8,7 @@ const router = Router();
 
 router.get("/update", strictAuthLimiter, appReleaseController.getUpdate);
 router.get("/download", strictAuthLimiter, appReleaseController.getDownload);
+router.get("/download/setup", appReleaseController.getDownloadSetup);
 
 router.post(
   "/releases",

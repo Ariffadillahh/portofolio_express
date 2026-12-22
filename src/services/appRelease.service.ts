@@ -53,6 +53,33 @@ export const appReleaseService = {
     };
   },
 
+  async getLatestSetupDownload(platform = "windows") {
+    const [latestSetup, latestRelease] = await Promise.all([
+      appReleaseRepository.findLatestActiveSetup(platform),
+      appReleaseRepository.findLatestActive(platform),
+    ]);
+
+    if (!latestSetup) return null;
+
+    const hasNewerPatch =
+      latestRelease && latestRelease.version !== latestSetup.version;
+
+    return {
+      version: latestSetup.version,
+      notes: latestSetup.notes,
+      installerUrl: latestSetup.installerUrl,
+      installerSize: latestSetup.installerSize,
+      latestPatch: hasNewerPatch
+        ? {
+            version: latestRelease.version,
+            notes: latestRelease.notes,
+            exeUrl: latestRelease.url,
+            fileSize: latestRelease.fileSize,
+          }
+        : null,
+    };
+  },
+
   async getAll(query: { platform?: string; isActive?: string }) {
     const isActive =
       query.isActive === "true"

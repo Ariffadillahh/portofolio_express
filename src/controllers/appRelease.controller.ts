@@ -22,6 +22,16 @@ export const appReleaseController = {
     }
   },
 
+  async getDownloadSetup(req: Request, res: Response, next: NextFunction) {
+    try {
+      const platform = String(req.query.platform || "windows");
+      const data = await appReleaseService.getLatestSetupDownload(platform);
+      res.json({ success: true, data });
+    } catch (err) {
+      next(err);
+    }
+  },
+
   async create(req: Request, res: Response, next: NextFunction) {
     try {
       const files = req.files as {
