@@ -43,6 +43,32 @@ export const upload = multer({
   limits: { fileSize: 5 * 1024 * 1024 },
 });
 
+// Middleware khusus untuk upload file .exe rilis aplikasi (maks 400 MB)
+const exeFileFilter = (
+  req: any,
+  file: Express.Multer.File,
+  cb: multer.FileFilterCallback,
+) => {
+  const isExe = file.originalname.toLowerCase().endsWith(".exe");
+  if (isExe) {
+    cb(null, true);
+  } else {
+    cb(
+      new AppError(
+        "Format file tidak didukung! Hanya file .exe yang diperbolehkan.",
+        400,
+      ) as any,
+      false,
+    );
+  }
+};
+
+export const uploadExe = multer({
+  storage,
+  fileFilter: exeFileFilter,
+  limits: { fileSize: 400 * 1024 * 1024 },
+});
+
 const compressImage = async (buffer: Buffer): Promise<Buffer> => {
   return sharp(buffer)
     .resize(1200, 1200, { fit: "inside", withoutEnlargement: true })
@@ -77,6 +103,33 @@ export const uploadToCloudinary = async (
       },
     );
     stream.end(finalBuffer);
+  });
+};
+
+export const uploadRawToCloudinary = async (
+  fileBuffer: Buffer,
+  folder: string = "ripsmusic/releases",
+  publicId?: string,
+): Promise<{ url: string; publicId: string }> => {
+  return new Promise((resolve, reject) => {
+    const uploadOptions: UploadApiOptions = {
+      folder,
+      resource_type: "raw",
+      overwrite: true,
+      ...(publicId ? { public_id: publicId } : {}),
+    };
+
+    const stream = cloudinary.uploader.upload_stream(
+      uploadOptions,
+      (error, result) => {
+        if (error || !result) return reject(error);
+        resolve({
+          url: result.secure_url,
+          publicId: result.public_id,
+        });
+      },
+    );
+    stream.end(fileBuffer);
   });
 };
 

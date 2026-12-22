@@ -9,6 +9,8 @@ import cvRoutes from "./routes/cv.routes.js";
 import projectRoutes from "./routes/project.routes.js";
 import experienceRoutes from "./routes/experience.routes.js";
 import contactRoutes from "./routes/contact.routes.js";
+import licenseRoutes from "./routes/license.routes.js";
+import appReleaseRoutes from "./routes/appRelease.routes.js";
 
 import { errorHandler } from "./middlewares/errorHandlerMiddleware.js";
 import {
@@ -25,9 +27,13 @@ const PORT = Number(process.env.PORT) || 5001;
 
 app.set("trust proxy", 1);
 
-const allowedOrigins = [process.env.FE_PORTO, process.env.FE_PORTO_WWW].filter(
-  Boolean,
-) as string[];
+const allowedOrigins = [
+  process.env.FE_PORTO,
+  process.env.FE_PORTO_WWW,
+  "http://tauri.localhost",
+  "https://tauri.localhost",
+  "tauri://localhost",
+].filter(Boolean) as string[];
 
 const corsOptions: CorsOptions = {
   origin: (origin, callback) => {
@@ -63,6 +69,8 @@ app.use("/api/contact", strictAuthLimiter, contactRoutes);
 app.use("/api/cv", cvRoutes);
 app.use("/api/projects", projectRoutes);
 app.use("/api/experiences", experienceRoutes);
+app.use("/api/licenses", licenseRoutes);
+app.use("/api/app", appReleaseRoutes);
 
 app.use((req: Request, res: Response) => {
   res.status(404).json({

@@ -18,6 +18,18 @@ enum ProjectStatus {
     DRAFT
 }
 
+enum LicenseType {
+    SUBSCRIPTION
+    LIFETIME
+}
+
+enum LicenseStatus {
+    UNUSED
+    ACTIVE
+    EXPIRED
+    REVOKED
+}
+
 model User {
     id               String    @id @default(uuid())
     email            String    @unique
@@ -26,6 +38,10 @@ model User {
     resetTokenExpiry DateTime?
     createdAt        DateTime  @default(now())
     updatedAt        DateTime  @updatedAt
+
+    createdLicenses License[]    @relation("CreatedLicenses")
+    revokedLicenses License[]    @relation("RevokedLicenses")
+    licenseLogs     LicenseLog[]
 }
 
 model Authentications {
@@ -93,4 +109,99 @@ model Resume {
     isActive  Boolean  @default(true)
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
+}
+
+model License {
+    id     String        @id @default(uuid())
+    code   String        @unique
+    type   LicenseType
+    status LicenseStatus @default(UNUSED)
+
+    durationMonths Int?
+
+    activatedAt DateTime?
+    expiresAt   DateTime?
+
+    maxDevices Int @default(1)
+
+    ownerEmail   String?
+    ownerName    String?
+    ownerContact String?
+    notes        String?
+
+    revokedAt     DateTime?
+    revokedReason String?
+    revokedById   String?
+    revokedBy     User?     @relation("RevokedLicenses", fields: [revokedById], references: [id], onDelete: SetNull)
+
+    createdById String?
+    createdBy   User?   @relation("CreatedLicenses", fields: [createdById], references: [id], onDelete: SetNull)
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    devices LicenseDevice[]
+    logs    LicenseLog[]
+
+    @@index([status])
+    @@index([type])
+    @@index([expiresAt])
+}
+
+model LicenseDevice {
+    id        String  @id @default(uuid())
+    licenseId String
+    license   License @relation(fields: [licenseId], references: [id], onDelete: Cascade)
+
+    deviceId   String
+    deviceName String?
+    lastAppVer String?
+    lastIp     String?
+
+    firstSeenAt  DateTime @default(now())
+    lastVerifyAt DateTime @default(now())
+
+    @@unique([licenseId, deviceId])
+    @@index([deviceId])
+}
+
+model LicenseLog {
+    id        String  @id @default(uuid())
+    licenseId String
+    license   License @relation(fields: [licenseId], references: [id], onDelete: Cascade)
+
+    adminId String?
+    admin   User?   @relation(fields: [adminId], references: [id], onDelete: SetNull)
+
+    action    String
+    detail    String?
+    createdAt DateTime @default(now())
+
+    @@index([licenseId])
+    @@index([action])
+}
+
+model AppRelease {
+    id       String @id @default(cuid())
+    platform String @default("windows")
+    version  String
+    notes    String @default("")
+
+    url       String
+    publicId  String?
+    sha256    String
+    signature String
+    fileSize  Int?
+
+    installerUrl      String?
+    installerPublicId String?
+    installerSize     Int?
+
+    isActive    Boolean  @default(true)
+    createdAt   DateTime @default(now())
+    updatedAt   DateTime @updatedAt
+    createdById String?
+
+    @@unique([platform, version])
+    @@index([platform, isActive, createdAt])
 }
